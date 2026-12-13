@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher · StudyPath</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div id="hero"></div>
+
+    <div class="layout">
+      <!-- Left: add / edit a curriculum -->
+      <div class="card sticky">
+        <div class="card-header">
+          <div>
+            <h3 id="form-title">New curriculum</h3>
+            <div class="sub" id="form-sub">Step 1: describe the course.</div>
+          </div>
+          <span class="badge badge-teacher" id="editing-badge" hidden>Editing</span>
+        </div>
+        <div class="card-body">
+          <form id="curriculum-form" class="form">
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" placeholder="Intro to Python" required />
+            </div>
+            <div class="field">
+              <label for="subject">Subject</label>
+              <input id="subject" placeholder="Computer Science" required />
+            </div>
+            <div class="field">
+              <label for="description">Description <span class="muted">(optional)</span></label>
+              <textarea id="description" rows="2" placeholder="What will students learn?"></textarea>
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="topics">Topics</label>
+                <span class="hint" id="topic-count">0 topics</span>
+              </div>
+              <textarea id="topics" rows="6" placeholder="Variables and data types&#10;Loops&#10;Functions" required></textarea>
+              <span class="hint">One topic per line, in teaching order.</span>
+              <div class="chips" id="topic-preview" style="margin-top: 4px"></div>
+            </div>
+            <div id="form-error" class="alert alert-error" hidden></div>
+            <div class="row">
+              <button class="btn btn-primary" type="submit" id="save-btn">Save curriculum</button>
+              <button class="btn btn-ghost" type="button" id="cancel-btn" hidden>Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: my curricula -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">My curricula <span class="count" id="count">0</span></div>
+          <input class="search" id="search" placeholder="Search…" hidden />
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/js/teacher.js"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
-# Syllabus → Study Plan
+# Syllabus → Study Plan (StudyPath)
 
-Teachers add curricula. Students pick one, and Gemini AI turns it into a personal week-by-week study plan.
+Teachers add curricula and generate a week-by-week study plan with AI. Students enroll in programs and can make the plan easier or harder.
 
-**Stack:** React (Vite) · Node + Express · SQLite · Google Gemini (free tier)
+**Stack:** plain HTML/CSS/JavaScript (no framework, no build step) · Node + Express · SQLite · Google Gemini (free tier)
 
 ## Run it
 
@@ -19,11 +19,15 @@ Teachers add curricula. Students pick one, and Gemini AI turns it into a persona
    ```
    It asks for a name, email and password. You can also pass them directly:
    `npm run create-admin -- "Admin Name" admin@school.com secret123`
-4. Start the server and the client:
+4. Start the app:
    ```bash
    npm run dev
    ```
-   Open http://localhost:5173
+   Open http://localhost:3001
+
+`npm run dev` restarts the server when you change a file in `server/`. After changing a file in `public/`, just refresh the browser.
+
+The database file `app.db` is created automatically the first time you run the app. Delete it to start fresh.
 
 ## Who does what
 
@@ -37,24 +41,38 @@ A curriculum opens for enrollment once its study plan is generated. Students onl
 
 **AI model:** set with `GEMINI_MODEL` in `.env`. If that model is busy, the app automatically tries a backup model. If you get a "model not available" error, Google retired it; pick a newer one from https://ai.google.dev/gemini-api/docs/models
 
-**Production:** run `npm run build`, then `npm start`. Then open http://localhost:3001.
-
-The database file `app.db` is created automatically the first time you run the app. Delete it to start fresh.
-
 ## Where things are
 
-| File | What it does |
-|---|---|
-| `server/index.js` | All API routes |
-| `server/db.js` | SQLite tables |
-| `server/auth.js` | Register/login + `requireAuth` / `requireRole` middleware |
-| `server/ai.js` | The Gemini prompt |
-| `server/create-admin.js` | Terminal script that creates an admin |
-| `client/src/index.css` | All styles. Change the colors at the top |
-| `client/src/components.jsx` | Shared UI: logo, banners, toasts, confirm dialog, password field |
-| `client/public/favicon.svg` | Browser tab icon |
-| `client/src/App.jsx` | Pages, navbar, login state |
-| `client/src/api.js` | `fetch` helper that sends the token |
-| `client/src/pages/*` | Login, Register, Teacher and Student dashboards |
+```
+server/                  ← the back end (Node)
+  index.js               all API routes (/api/...)
+  db.js                  SQLite tables
+  auth.js                register/login + requireAuth / requireRole
+  ai.js                  the Gemini prompts
+  create-admin.js        terminal script that creates an admin
 
-See [PLAN.md](PLAN.md) for the full design.
+public/                  ← the website (sent to the browser as-is)
+  index.html             login page
+  register.html          student sign-up
+  admin.html             admin dashboard
+  teacher.html           teacher dashboard
+  student.html           student dashboard
+  css/style.css          all styles (change the colors at the top)
+  js/common.js           shared helpers: api(), login state, esc(), toasts, confirm dialog…
+  js/<page>.js           the code for each page
+```
+
+### How each page works
+
+Every page follows the same simple pattern:
+
+1. **HTML** has the fixed parts (forms, headings) and empty boxes like `<div id="list"></div>`.
+2. **JS** keeps the data in plain variables (`let curricula = []`) and has `render…()` functions that build HTML strings and put them into those boxes with `innerHTML`.
+3. When something changes (a button click, data from the server), update the variable, then call `render…()` again.
+4. Buttons inside lists use `data-action="..."` and `data-id="..."`. One click listener on the list reads them ("event delegation"), so you don't need a listener per button.
+
+**Safety:** always wrap user or AI text in `esc()` before putting it into `innerHTML`. That stops anyone from injecting HTML or scripts.
+
+📖 **New to the code?** Read [LEARNING_GUIDE.md](LEARNING_GUIDE.md). It explains everything simply and lists questions a teacher might ask.
+
+See [PLAN.md](PLAN.md) for the original design notes.

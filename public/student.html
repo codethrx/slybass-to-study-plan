@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My programs · StudyPath</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div id="hero"></div>
+
+    <div class="tabs no-print">
+      <button data-tab="mine">🎒 My programs <span class="count" id="mine-count">0</span></button>
+      <button data-tab="browse">🔎 Browse programs <span class="count" id="browse-count">0</span></button>
+    </div>
+
+    <!-- Filled by student.js with either "My programs" or "Browse programs" -->
+    <div id="content"></div>
+  </main>
+
+  <script type="module" src="/js/student.js"></script>
+</body>
+</html>

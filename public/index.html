@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in · StudyPath</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="auth-split">
+    <!-- Left: colorful panel -->
+    <aside class="auth-aside">
+      <div class="brand brand-light">
+        <img src="/favicon.svg" width="34" height="34" alt="" />
+        <span>Study<span class="brand-accent">Path</span></span>
+      </div>
+      <div class="auth-pitch">
+        <h2>Turn any syllabus into a study plan you'll actually follow.</h2>
+        <ul class="feature-list">
+          <li><span>📚</span> Teachers publish clear, structured curricula</li>
+          <li><span>✨</span> AI builds a week-by-week plan for every course</li>
+          <li><span>🎯</span> Make it easier or harder to fit your level</li>
+        </ul>
+      </div>
+      <p class="auth-aside-foot">Powered by Google Gemini</p>
+    </aside>
+
+    <!-- Right: the form -->
+    <main class="auth-main">
+      <div class="auth-form">
+        <div class="auth-mobile-brand">
+          <div class="brand">
+            <img src="/favicon.svg" width="34" height="34" alt="" />
+            <span>Study<span class="brand-accent">Path</span></span>
+          </div>
+        </div>
+        <h1>Welcome back 👋</h1>
+        <p class="subtitle">Log in to continue to your dashboard.</p>
+
+        <form id="login-form" class="form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@school.com" required autofocus />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-group">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
+              <button type="button" class="input-addon" data-toggle-password>Show</button>
+            </div>
+          </div>
+          <div id="error" class="alert alert-error" hidden></div>
+          <button class="btn btn-gradient btn-lg btn-block" type="submit">Log in</button>
+        </form>
+
+        <div class="auth-footer">New student? <a href="/register.html">Create an account</a></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

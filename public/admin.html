@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · StudyPath</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+
+  <main class="page">
+    <div id="hero"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="layout">
+      <!-- Left: add a teacher -->
+      <div class="card sticky">
+        <div class="card-header">
+          <div>
+            <h3>Add a teacher</h3>
+            <div class="sub">They'll log in with these details.</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="teacher-form" class="form">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" placeholder="Ahmed Khan" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="teacher@school.com" required />
+            </div>
+            <div class="field">
+              <label for="password">Temporary password</label>
+              <div class="input-group">
+                <input id="password" placeholder="At least 6 characters" minlength="6" required />
+                <button type="button" class="input-addon" id="generate-password">Generate</button>
+              </div>
+            </div>
+            <div id="form-error" class="alert alert-error" hidden></div>
+            <button class="btn btn-primary" type="submit">Add teacher</button>
+          </form>
+
+          <!-- Shown after a teacher is added -->
+          <div id="credentials" class="credentials" style="margin-top: 18px" hidden></div>
+        </div>
+      </div>
+
+      <!-- Right: list of teachers -->
+      <div class="card">
+        <div class="card-header">
+          <div class="section-title">Teachers <span class="count" id="teacher-count">0</span></div>
+          <input class="search" id="search" placeholder="Search teachers…" hidden />
+        </div>
+        <div id="teacher-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

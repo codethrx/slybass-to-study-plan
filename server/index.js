@@ -1,7 +1,5 @@
 // The Express server: every API route lives in this file.
 import express from 'express';
-import path from 'node:path';
-import fs from 'node:fs';
 import { db } from './db.js';
 import { register, login, requireAuth, requireRole, createUser } from './auth.js';
 import { generateStudyPlan, adaptPlan } from './ai.js';
@@ -299,13 +297,8 @@ app.delete('/api/plans/:id', requireAuth, requireRole('student'), (req, res) => 
 // Unknown /api routes
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-// ---------- Serve the built React app (after `npm run build`) ----------
-const distDir = path.resolve('client/dist');
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
-  // Any other URL (like /teacher) returns index.html so React Router can handle it
-  app.use((req, res) => res.sendFile(path.join(distDir, 'index.html')));
-}
+// ---------- The website (HTML, CSS and JS files in the "public" folder) ----------
+app.use(express.static('public'));
 
 const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`StudyPath running on http://localhost:${PORT}`));

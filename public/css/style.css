@@ -473,3 +473,9 @@ input[type='range'] { padding: 0; border: none; box-shadow: none; accent-color: 
   .card { box-shadow: none; }
   .week { break-inside: avoid; }
 }
+
+/* ============ Helpers for plain-JS pages ============ */
+/* make the "hidden" attribute always win, even on elements that set display */
+[hidden] { display: none !important; }
+a.brand:hover { text-decoration: none; }
+.brand img { display: block; }
