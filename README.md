@@ -2,11 +2,11 @@
 
 Teachers add curricula and generate a week-by-week study plan with AI. Students enroll in programs and can make the plan easier or harder.
 
-**Stack:** plain HTML/CSS/JavaScript (no framework, no build step) · Node + Express · SQLite · Google Gemini (free tier)
+**Stack:** plain HTML/CSS/JavaScript (no framework, no build step) · Node + Express · SQLite (Node's built-in `node:sqlite`) · Google Gemini (free tier)
 
 ## Run it
 
-1. Install Node 20.6 or newer, then run:
+1. Install **Node 22.13 or newer** (it has SQLite built in, so nothing needs compiling), then run:
    ```bash
    npm install
    ```

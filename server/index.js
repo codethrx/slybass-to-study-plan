@@ -1,6 +1,6 @@
 // The Express server: every API route lives in this file.
 import express from 'express';
-import { db } from './db.js';
+import { db, transaction } from './db.js';
 import { register, login, requireAuth, requireRole, createUser } from './auth.js';
 import { generateStudyPlan, adaptPlan } from './ai.js';
 
@@ -211,7 +211,8 @@ function isEnrolled(studentId, curriculumId) {
 
 // STUDENT: enroll in a program
 app.post('/api/enrollments', requireAuth, requireRole('student'), (req, res) => {
-  const curriculum = db.prepare('SELECT id FROM curricula WHERE id = ? AND plan IS NOT NULL').get(req.body?.curriculumId);
+  const curriculumId = Number(req.body?.curriculumId) || 0; // 0 = "no such program" if it was missing
+  const curriculum = db.prepare('SELECT id FROM curricula WHERE id = ? AND plan IS NOT NULL').get(curriculumId);
   if (!curriculum) return res.status(404).json({ error: 'Program not found or not open yet' });
 
   // OR IGNORE = enrolling twice does nothing instead of failing
@@ -221,11 +222,11 @@ app.post('/api/enrollments', requireAuth, requireRole('student'), (req, res) => 
 
 // STUDENT: leave a program (also removes my easier/harder version of its plan)
 app.delete('/api/enrollments/:curriculumId', requireAuth, requireRole('student'), (req, res) => {
-  const leave = db.transaction(() => {
+  const result = transaction(() => {
     db.prepare('DELETE FROM study_plans WHERE student_id = ? AND curriculum_id = ?').run(req.user.id, req.params.curriculumId);
     return db.prepare('DELETE FROM enrollments WHERE student_id = ? AND curriculum_id = ?').run(req.user.id, req.params.curriculumId);
   });
-  if (leave().changes === 0) return res.status(404).json({ error: 'You are not enrolled in this program' });
+  if (result.changes === 0) return res.status(404).json({ error: 'You are not enrolled in this program' });
   res.json({ ok: true });
 });
 
@@ -255,7 +256,8 @@ app.get('/api/plans', requireAuth, requireRole('student'), (req, res) => {
 
 // STUDENT: make the teacher's plan easier or harder (replaces any earlier version)
 app.post('/api/plans', requireAuth, requireRole('student'), async (req, res) => {
-  const { curriculumId, level } = req.body || {};
+  const level = req.body?.level;
+  const curriculumId = Number(req.body?.curriculumId) || 0; // 0 = "no such program" if it was missing
   if (level !== 'easier' && level !== 'harder') {
     return res.status(400).json({ error: 'Level must be easier or harder' });
   }
@@ -274,13 +276,12 @@ app.post('/api/plans', requireAuth, requireRole('student'), async (req, res) => 
   }
 
   // Delete the old version and save the new one together (a transaction = all or nothing)
-  const save = db.transaction(() => {
+  const result = transaction(() => {
     db.prepare('DELETE FROM study_plans WHERE student_id = ? AND curriculum_id = ?').run(req.user.id, curriculum.id);
     return db
       .prepare('INSERT INTO study_plans (student_id, curriculum_id, preferences, plan) VALUES (?, ?, ?, ?)')
       .run(req.user.id, curriculum.id, JSON.stringify({ level }), JSON.stringify(plan));
   });
-  const result = save();
 
   res.status(201).json(planFromRow(db.prepare(PLAN_SQL + ' WHERE p.id = ?').get(result.lastInsertRowid)));
 });
@@ -299,6 +300,12 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- The website (HTML, CSS and JS files in the "public" folder) ----------
 app.use(express.static('public'));
+
+// ---------- If any route crashes, answer with a clean error instead of an HTML error page ----------
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong on the server' });
+});
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => console.log(`StudyPath running on http://localhost:${PORT}`));

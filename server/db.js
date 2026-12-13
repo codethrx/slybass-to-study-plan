@@ -1,7 +1,22 @@
 // Opens the SQLite database file and makes sure all tables exist.
-import Database from 'better-sqlite3';
+// We use the SQLite that is built into Node.js (node:sqlite), so nothing needs to be installed or compiled.
+import { DatabaseSync } from 'node:sqlite';
 
-export const db = new Database('app.db');
+export const db = new DatabaseSync('app.db');
+
+// Runs several database steps as one "transaction": either ALL of them happen, or NONE do.
+// Example: transaction(() => { deleteOldPlan(); insertNewPlan(); });
+export function transaction(steps) {
+  db.exec('BEGIN');
+  try {
+    const result = steps();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK'); // undo everything from this transaction
+    throw err;
+  }
+}
 
 const USERS_TABLE = `
   CREATE TABLE IF NOT EXISTS users (
@@ -17,7 +32,7 @@ const USERS_TABLE = `
 // SQLite can't change a CHECK rule, so we copy the users into a new table.
 const oldUsers = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
 if (oldUsers && !oldUsers.sql.includes("'admin'")) {
-  db.pragma('foreign_keys = OFF'); // so dropping the old table does NOT delete curricula/plans
+  db.exec('PRAGMA foreign_keys = OFF'); // so dropping the old table does NOT delete curricula/plans
   db.exec(`
     BEGIN;
     ${USERS_TABLE.replace('users', 'users_new')}
@@ -28,7 +43,7 @@ if (oldUsers && !oldUsers.sql.includes("'admin'")) {
   `);
 }
 
-db.pragma('foreign_keys = ON'); // makes ON DELETE CASCADE work
+db.exec('PRAGMA foreign_keys = ON'); // makes ON DELETE CASCADE work
 
 db.exec(`
   ${USERS_TABLE}

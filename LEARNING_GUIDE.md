@@ -316,7 +316,9 @@ try {
 ### 🗄️ Database
 
 8. **Why SQLite?**
-   It's simple: the whole database is one file, with no separate database server to install. That's perfect for a small project.
+   It's simple: the whole database is one file, with no separate database server to install. It's even **built into Node.js** (`node:sqlite`), so we don't need an extra library. That's perfect for a small project.
+
+   *Extra fact:* we first used a library called `better-sqlite3`, but it has to be **compiled** with Visual Studio C++ tools on Windows, and `npm install` failed on computers without them. Switching to the built-in SQLite fixed that.
 
 9. **Name your tables and what they store.**
    `users`, `curricula`, `enrollments`, `study_plans` (see section 4.3).

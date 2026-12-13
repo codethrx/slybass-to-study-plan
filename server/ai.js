@@ -34,9 +34,10 @@ async function askGemini(prompt) {
       return plan;
     } catch (err) {
       lastError = err;
-      // 503 = busy, 500 = Google error, 404 = model retired → try the next model.
-      // Anything else (wrong API key, quota used up…) won't be fixed by switching models.
-      if (![500, 503, 404].includes(err.status)) throw err;
+      // 503 = busy, 500 = Google error, 404 = model retired, "fetch failed" = internet hiccup
+      // → try the next model. Anything else (wrong API key, quota used up…) won't be fixed by switching.
+      const worthRetrying = [500, 503, 404].includes(err.status) || err.message === 'fetch failed';
+      if (!worthRetrying) throw err;
       console.warn(`Gemini model ${model} failed (${err.status}), trying the next one…`);
     }
   }
